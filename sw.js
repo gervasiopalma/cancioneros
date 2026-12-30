@@ -1,9 +1,9 @@
-const CACHE_NAME = 'cancionero-mpd-v1';
+const CACHE_NAME = 'cancionero-mpd-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-512.png'
+  './icon-512.jpg'
 ];
 
 self.addEventListener('install', (e) => {
