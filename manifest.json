@@ -1,18 +1,16 @@
 {
+  "id": "./index.html",
   "name": "Cancionero MPD",
-  "short_name": "Cancionero MPD",
-  "description": "Armador de Cancioneros MPD - v7.0",
+  "short_name": "Cancionero",
+  "description": "Armá, tocá y compartí cancioneros con letra y acordes.",
+  "lang": "es",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#141414",
-  "theme_color": "#141414",
-  "orientation": "portrait",
+  "background_color": "#14120f",
+  "theme_color": "#14120f",
   "icons": [
-    {
-      "src": "icon-512.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-512.jpg", "sizes": "2048x2048", "type": "image/jpeg", "purpose": "any" },
+    { "src": "icon-512.jpg", "sizes": "2048x2048", "type": "image/jpeg", "purpose": "maskable" }
   ]
 }
