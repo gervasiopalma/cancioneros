@@ -2,45 +2,69 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Cancioneros v7.0 - MPD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cancionero MPD</title>
+  <meta name="description" content="Armá, tocá y compartí cancioneros con letra y acordes.">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#14120f">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cancionero">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="icon-512.jpg">
+  <link rel="icon" href="icon-512.jpg">
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #141414;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #14120f; color: #f5f2eb; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    .estado { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
+    .estado p { margin: 0; color: #b3aa9d; max-width: 34ch; }
+    .estado strong { font: 600 1.25rem/1.3 Georgia, serif; }
+    .estado button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #bf4a1c; color: #fff; font: 600 1rem/1 inherit; font-family: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <iframe 
-    src="https://script.google.com/macros/s/AKfycbzhTyc8EivcU-mQAiYnEKaD7D-4kiBX5sdhk36aYnHBF2aHhFo5DoTa3U_B-kgealCirA/exec" 
-    allow="fullscreen; clipboard-write; autoplay"
-    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads">
-  </iframe>
+  <div id="cargando" class="estado" role="status"><strong>Cancionero MPD</strong><p>Abriendo…</p></div>
+  <div id="sinConexion" class="estado" hidden>
+    <strong>No hay conexión</strong>
+    <p>El cancionero necesita internet para abrirse. Una vez abierto, podés seguir tocando aunque se corte la señal.</p>
+    <button type="button" id="reintentar">Reintentar</button>
+  </div>
+  <noscript><div class="estado"><p>Activá JavaScript para usar el cancionero.</p></div></noscript>
 
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('Service Worker registrado con éxito', reg))
-          .catch(err => console.error('Error al registrar Service Worker', err));
-      });
-    }
+    (function () {
+      var APP_URL = 'https://script.google.com/macros/s/AKfycbzhTyc8EivcU-mQAiYnEKaD7D-4kiBX5sdhk36aYnHBF2aHhFo5DoTa3U_B-kgealCirA/exec';
+      var cargando = document.getElementById('cargando');
+      var sinConexion = document.getElementById('sinConexion');
+      var marco = null;
+
+      function abrir() {
+        if (marco) return;
+        if (!navigator.onLine) { cargando.hidden = true; sinConexion.hidden = false; return; }
+        sinConexion.hidden = true;
+        cargando.hidden = false;
+        marco = document.createElement('iframe');
+        marco.title = 'Cancionero MPD';
+        marco.allow = 'fullscreen; clipboard-write; autoplay; screen-wake-lock';
+        // allow-modals: sin esto, imprimir y las confirmaciones quedan bloqueadas en silencio
+        marco.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-by-user-activation');
+        marco.addEventListener('load', function () { cargando.hidden = true; });
+        // ?sala=, ?id=, ?activo= y ?atril= también funcionan desde esta dirección
+        marco.src = APP_URL + window.location.search;
+        document.body.appendChild(marco);
+      }
+
+      document.getElementById('reintentar').addEventListener('click', abrir);
+      window.addEventListener('online', abrir);
+      abrir();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function (err) { console.error('Service worker:', err); });
+        });
+      }
+    })();
   </script>
 </body>
 </html>
